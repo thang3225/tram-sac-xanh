@@ -17,43 +17,80 @@
         <a class="nav-link" href="index.html">Trang người dùng</a>
         <a class="nav-link active" href="admin.html">Quản trị</a>
       </nav>
-      <a id="adminLogout" class="update-link" href="index.html">Đăng xuất</a>
+      <button id="adminLogout" class="update-link" type="button" style="display:none;">Đăng xuất</button>
     </header>
 
     <main>
-      <section class="admin-heading">
+      <!-- Khung đăng nhập Admin -->
+      <section id="adminLoginSection" class="admin-login-box" style="max-width: 420px; margin: 40px auto; padding: 28px; background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
         <div class="section-kicker">KHU VỰC QUẢN LÝ</div>
-        <h1>Quản lý tình trạng ô sạc</h1>
-        <p>Theo dõi trạng thái từng ô được Guest cập nhật sau khi chọn ô sạc. Thông tin hiển thị đồng bộ trên cùng trình duyệt.</p>
+        <h2 style="margin: 8px 0 6px;">Đăng nhập Admin</h2>
+        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 20px;">Nhập tài khoản quản trị đã cấu hình trên Render để xem thông báo từ người dùng.</p>
+        <form id="adminLoginForm" style="display: flex; flex-direction: column; gap: 14px;">
+          <div>
+            <label for="adminUsername" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:6px;">Tên đăng nhập</label>
+            <input id="adminUsername" type="text" required placeholder="Nhập ADMIN_USERNAME" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem;" />
+          </div>
+          <div>
+            <label for="adminPassword" style="display:block; font-weight:600; font-size:0.88rem; margin-bottom:6px;">Mật khẩu</label>
+            <input id="adminPassword" type="password" required placeholder="Nhập ADMIN_PASSWORD" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.95rem;" />
+          </div>
+          <p id="adminLoginError" style="color: #dc2626; font-size: 0.88rem; margin: 0; display: none;"></p>
+          <button type="submit" style="padding: 11px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.95rem;">Đăng nhập →</button>
+        </form>
       </section>
-      <div class="admin-notice"><strong>Lưu ý:</strong> Danh sách trạm, địa chỉ và sức chứa được dùng chung với trang Guest. Dữ liệu địa điểm hiện là dữ liệu mẫu, cần đối chiếu thực tế; trạng thái ô sạc được lưu trên trình duyệt này (localStorage), chưa có máy chủ để đồng bộ giữa các thiết bị.</div>
-      <section class="admin-notifications" aria-labelledby="notificationsTitle">
-        <div class="admin-notifications-heading">
-          <div><div class="section-kicker">CẬP NHẬT TỪ NGƯỜI DÙNG</div><h2 id="notificationsTitle">Thông báo đặt lịch và đăng ký chỗ</h2></div>
-          <button id="clearNotifications" class="admin-reset" type="button">Xóa thông báo</button>
+
+      <!-- Khu vực nội dung sau khi đăng nhập -->
+      <div id="adminDashboardContent" style="display: none;">
+        <section class="admin-heading">
+          <div class="section-kicker">KHU VỰC QUẢN LÝ</div>
+          <h1>Quản lý tình trạng ô sạc</h1>
+          <p>Theo dõi thông báo đặt lịch và đăng ký chỗ được đồng bộ trực tiếp từ máy chủ.</p>
+        </section>
+
+        <section class="admin-notifications" aria-labelledby="notificationsTitle">
+          <div class="admin-notifications-heading">
+            <div>
+              <div class="section-kicker">CẬP NHẬT TỪ NGƯỜI DÙNG</div>
+              <h2 id="notificationsTitle">Thông báo đặt lịch và đăng ký chỗ</h2>
+            </div>
+            <button id="clearNotifications" class="admin-reset" type="button">Xóa thông báo</button>
+          </div>
+          <div id="adminNotifications" class="admin-notification-list" aria-live="polite"></div>
+        </section>
+
+        <section class="admin-overview" aria-label="Tổng quan tình trạng trạm sạc">
+          <div class="admin-overview-heading">
+            <div>
+              <div class="section-kicker">TỔNG QUAN HỆ THỐNG</div>
+              <h2>Tình trạng các ô sạc</h2>
+            </div>
+            <span class="admin-live-label"><i></i> Đã kết nối máy chủ</span>
+          </div>
+          <div class="admin-overview-stats">
+            <div class="admin-overview-stat"><span>Tổng số trạm</span><strong id="overviewStations">0</strong></div>
+            <div class="admin-overview-stat"><span>Tổng số ô sạc</span><strong id="overviewSlots">0</strong></div>
+            <div class="admin-overview-stat free-stat"><span>Ô còn trống</span><strong id="overviewFree">0</strong></div>
+            <div class="admin-overview-stat charging-stat"><span>Đang sạc</span><strong id="overviewCharging">0</strong></div>
+            <div class="admin-overview-stat occupied-stat"><span>Có xe / đã đầy</span><strong id="overviewOccupied">0</strong></div>
+          </div>
+        </section>
+
+        <div class="admin-toolbar">
+          <span id="adminSummary" aria-live="polite"></span>
+          <span class="admin-readonly-note">Chế độ quản trị · tự động làm mới thông báo mỗi 5 giây</span>
         </div>
-        <div id="adminNotifications" class="admin-notification-list" aria-live="polite"></div>
-      </section>
-      <section class="admin-overview" aria-label="Tổng quan tình trạng trạm sạc">
-        <div class="admin-overview-heading">
-          <div><div class="section-kicker">TỔNG QUAN HỆ THỐNG</div><h2>Tình trạng các ô sạc</h2></div>
-          <span class="admin-live-label"><i></i> Dữ liệu mới nhất trên trình duyệt này</span>
-        </div>
-        <div class="admin-overview-stats">
-          <div class="admin-overview-stat"><span>Tổng số trạm</span><strong id="overviewStations">0</strong></div>
-          <div class="admin-overview-stat"><span>Tổng số ô sạc</span><strong id="overviewSlots">0</strong></div>
-          <div class="admin-overview-stat free-stat"><span>Ô còn trống</span><strong id="overviewFree">0</strong></div>
-          <div class="admin-overview-stat charging-stat"><span>Đang sạc</span><strong id="overviewCharging">0</strong></div>
-          <div class="admin-overview-stat occupied-stat"><span>Có xe / đã đầy</span><strong id="overviewOccupied">0</strong></div>
-        </div>
-      </section>
-      <div class="admin-toolbar">
-        <span id="adminSummary" aria-live="polite"></span>
-        <span class="admin-readonly-note">Chế độ chỉ theo dõi · trạng thái được cập nhật từ trang Guest</span>
+        <section id="adminStationList" class="admin-station-list" aria-label="Danh sách trạm sạc"></section>
       </div>
-      <section id="adminStationList" class="admin-station-list" aria-label="Danh sách trạm sạc"></section>
     </main>
-    <footer><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">⚡</span><span>trạm sạc<span class="brand-accent">xanh</span></span></a><span>Chia sẻ thông tin, lan tỏa hành trình xanh.</span></footer>
+
+    <footer>
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">⚡</span>
+        <span>trạm sạc<span class="brand-accent">xanh</span></span>
+      </a>
+      <span>Chia sẻ thông tin, lan tỏa hành trình xanh.</span>
+    </footer>
     <script src="stations-data.js"></script>
     <script src="admin.js"></script>
   </body>
